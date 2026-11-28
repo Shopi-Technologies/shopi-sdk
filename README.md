@@ -39,6 +39,10 @@ const { products, total } = await shopi.products.list({
 
 // Get a single product by slug
 const product = await shopi.products.getBySlug('iphone-15-pro');
+console.log(product.sales ?? 0); // units sold in Shopi
+console.log(product.stock_quantity); // total stock remaining
+// A store may return individual variants with { name, stock, price },
+// or grouped variants with { name, options, prices }.
 
 // Get all categories
 const categories = await shopi.categories.list();

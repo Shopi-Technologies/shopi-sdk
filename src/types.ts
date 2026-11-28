@@ -31,12 +31,15 @@ export interface Product {
   slug: string;
   description: string | null;
   price: number;
+  /** Number of units sold, supplied by the products_public view. */
+  sales: number | null;
   compare_at_price: number | null;
   category: string | null;
   images: string[];
   is_visible: boolean;
   stock_quantity: number | null;
   track_inventory: boolean;
+  stock_status?: "in_stock" | "out_of_stock" | string | null;
   sku: string | null;
   weight: number | null;
   variants: ProductVariant[] | null;
@@ -46,8 +49,12 @@ export interface Product {
 
 export interface ProductVariant {
   name: string;
-  options: string[];
+  /** Grouped option format used by some stores. */
+  options?: string[];
   prices?: Record<string, number>;
+  /** Individual variant format used by Shopi Themes. */
+  stock?: number | string | null;
+  price?: number | string | null;
 }
 
 export interface ProductListParams {
@@ -292,7 +299,10 @@ export interface Review {
   product_id: string;
   rating: number;
   review_text: string | null;
-  image_url: string | null;
+  image_url: string[] | null;
+  /** Public review attribution, when a customer profile is available. */
+  customer_name?: string | null;
+  customer_avatar?: string | null;
   is_verified_purchase: boolean;
   created_at: string;
 }

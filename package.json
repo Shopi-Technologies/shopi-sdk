@@ -1,6 +1,6 @@
 {
   "name": "@shopi-lk/storefront-sdk",
-  "version": "1.1.0",
+  "version": "1.1.2",
   "description": "Official Shopi.lk Storefront SDK — access products, cart, checkout, and theme settings for custom storefronts",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
