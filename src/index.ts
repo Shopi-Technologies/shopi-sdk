@@ -17,6 +17,7 @@ import type {
   StoreSettings,
   PaymentMethod,
   BankDetail,
+  LocalPickupDetails,
   Page,
   BlogPost,
   BlogListParams,
@@ -312,6 +313,7 @@ export class Shopi {
   async getPaymentMethods(): Promise<{
     payment_methods: PaymentMethod[];
     bank_details: BankDetail[];
+    local_pickup_details: LocalPickupDetails | null;
   }> {
     return this.request("payment-methods");
   }
@@ -396,6 +398,9 @@ export class Shopi {
   // ── Checkout / Orders ──────────────────────────────────────────────────
 
   checkout = {
+    trackOrder: async (orderId: string): Promise<{ status: string }> => {
+      return this.request<{ status: string }>(`orders/${encodeURIComponent(orderId)}/status`);
+    },
     createOrder: async (params: CreateOrderParams): Promise<Order> => {
       const res = await this.request<{ order: Order }>("orders", {
         method: "POST",

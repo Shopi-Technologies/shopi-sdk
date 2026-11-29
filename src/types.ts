@@ -247,6 +247,7 @@ export interface PaymentMethod {
   method_id: string;
   method_name: string;
   enabled: boolean;
+  credentials?: Record<string, unknown>;
 }
 
 export interface BankDetail {
@@ -254,6 +255,11 @@ export interface BankDetail {
   branch_name: string | null;
   account_number: string;
   account_holder_name: string;
+}
+
+export interface LocalPickupDetails {
+  address: string | null;
+  google_map_link: string | null;
 }
 
 // ── Pages & Blog ─────────────────────────────────────────────────────────────
