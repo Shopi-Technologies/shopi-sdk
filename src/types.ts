@@ -356,6 +356,8 @@ export interface CreateOrderParams {
   /** Region key/name returned by /shipping/calculate (e.g. "LK", "EU"). */
   shipping_region?: string;
   payment_method?: string;
+  /** Optional coupon code. The server validates and recalculates the discount at order creation. */
+  promo_code?: string;
   /** Uploaded bank-transfer receipt URL, if applicable. */
   payment_proof_url?: string;
   notes?: string;
@@ -378,7 +380,8 @@ export interface Order {
 
 export interface PromoValidateParams {
   code: string;
-  cart_items?: CartItem[];
+  /** Required to verify product eligibility, current prices, and minimum spend. */
+  cart_items: CartItem[];
   subtotal?: number;
 }
 
@@ -393,7 +396,25 @@ export interface PromoValidateResult {
     applies_to: string;
   };
   discount_amount?: number;
+  server_subtotal?: number;
   message?: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  message: string;
+  is_from_customer: boolean;
+  created_at: string;
+}
+
+export interface ChatStartParams {
+  name: string;
+  email: string;
+  phone?: string;
+  /** Existing conversation token from the same visitor's local storage. */
+  session_token?: string;
+  /** Verified Shopi customer token, needed to recover an existing conversation. */
+  customer_token?: string;
 }
 
 // ── Reviews Submit ───────────────────────────────────────────────────────────

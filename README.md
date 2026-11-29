@@ -74,8 +74,10 @@ const order = await shopi.checkout.createOrder({
 // Validate a promo code
 const promo = await shopi.checkout.validatePromo({
   code: 'SAVE10',
-  subtotal: 450000,
+  cart_items: [{ product_id: product.id, name: product.name, price: product.price, quantity: 1 }],
 });
+// Send promo_code with createOrder too. Shopi recalculates eligibility and
+// prices at order placement; validation does not reserve a redemption.
 ```
 
 ### Listing (Showcase / Lead Generation)
@@ -207,6 +209,18 @@ const page = await shopi.pages.getBySlug('about-us');
 // Blog posts
 const { posts } = await shopi.blog.list({ limit: 5 });
 const post = await shopi.blog.getBySlug('welcome-to-our-store');
+
+// Live chat (available when the shop's plan and Inbox settings enable it)
+const { enabled } = await shopi.chat.getSettings();
+if (enabled) {
+  // Keep session_token in visitor storage. Never share it with another visitor.
+  const { session_token } = await shopi.chat.start({ name: 'Customer', email: 'customer@example.com' });
+  await shopi.chat.sendMessage(session_token, 'Hi! Is this piece available?');
+  const messages = await shopi.chat.listMessages(session_token);
+}
+// If chat.start returns 409 for an existing email without a session token,
+// verify ownership with customer.sendVerification/verifyCode, then retry
+// chat.start with the returned customer_token. Never expose seller inbox data.
 
 // Product reviews (works for products)
 const reviews = await shopi.reviews.list('product-uuid');

@@ -28,6 +28,8 @@ import type {
   Order,
   PromoValidateParams,
   PromoValidateResult,
+  ChatMessage,
+  ChatStartParams,
   SubmitReviewParams,
   ShippingCalculateParams,
   ShippingResult,
@@ -415,6 +417,25 @@ export class Shopi {
         method: "POST",
         body: params,
       });
+    },
+  };
+
+  /** Customer chat in the seller's Shopi Inbox. Store session_token per visitor. */
+  chat = {
+    getSettings: async (): Promise<{ enabled: boolean }> => this.request("chat/settings"),
+    start: async (params: ChatStartParams): Promise<{ session_token: string }> =>
+      this.request("chat/start", { method: "POST", body: params }),
+    listMessages: async (sessionToken: string): Promise<ChatMessage[]> => {
+      const res = await this.request<{ messages: ChatMessage[] }>("chat/messages", {
+        method: "POST", body: { session_token: sessionToken },
+      });
+      return res.messages;
+    },
+    sendMessage: async (sessionToken: string, message: string): Promise<ChatMessage> => {
+      const res = await this.request<{ message: ChatMessage }>("chat/send", {
+        method: "POST", body: { session_token: sessionToken, message },
+      });
+      return res.message;
     },
   };
 
