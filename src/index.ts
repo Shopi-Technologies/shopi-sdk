@@ -43,7 +43,7 @@ export * from "./types";
 
 const DEFAULT_BASE_URL = "https://apicall.shopi.lk/v1";
 
-const DEFAULT_TIMEOUT_MS = 10_000;
+const DEFAULT_TIMEOUT_MS = 25_000;
 const MAX_RETRIES = 2;
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
 
@@ -130,13 +130,14 @@ export class Shopi {
         err instanceof Error ? err.message : "Network error",
         0
       );
-    } finally {
-      clearTimeout(timer);
     }
 
     // Retry on transient server errors with exponential backoff
     // For 429, honour Retry-After header from worker if present
-    if (RETRYABLE_STATUSES.has(res.status) && _retryCount < MAX_RETRIES) {
+    // Writes are not idempotent. Retrying POST after a gateway error can create
+    // duplicate orders or messages when the first request actually succeeded.
+    if (method.toUpperCase() === "GET" && RETRYABLE_STATUSES.has(res.status) && _retryCount < MAX_RETRIES) {
+      clearTimeout(timer);
       let delay = 2 ** _retryCount * 300; // 300ms, 600ms default
       if (res.status === 429) {
         const retryAfter = res.headers.get("Retry-After");
@@ -167,12 +168,17 @@ export class Shopi {
     let data: unknown;
     try {
       data = await res.json();
-    } catch {
+    } catch (parseError) {
+      clearTimeout(timer);
+      if (parseError instanceof Error && parseError.name === "AbortError") {
+        throw new ShopiError(`Request timed out after ${this.timeoutMs}ms`, 408);
+      }
       throw new ShopiError(
         `Unexpected server response (status ${res.status})`,
         res.status
       );
     }
+    clearTimeout(timer);
 
     if (!res.ok) {
       const errData = data as Record<string, unknown>;

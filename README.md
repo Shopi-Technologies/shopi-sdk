@@ -58,6 +58,7 @@ console.log(ship.fee, ship.method, ship.reason);
 
 // Create an order — pass shipping_fee + shipping_region from the call above
 const order = await shopi.checkout.createOrder({
+  idempotency_key: crypto.randomUUID(), // reuse this UUID if retrying the same order
   customer_name: 'John Doe',
   customer_email: 'john@example.com',
   customer_phone: '+94771234567',
@@ -78,6 +79,10 @@ const promo = await shopi.checkout.validatePromo({
 });
 // Send promo_code with createOrder too. Shopi recalculates eligibility and
 // prices at order placement; validation does not reserve a redemption.
+// The SDK retries transient GET failures only. Re-submit a failed order only
+// after checking whether Shopi already created it.
+// For safe checkout retries, generate one UUID and pass it as idempotency_key
+// on every attempt to submit that same cart.
 ```
 
 ### Listing (Showcase / Lead Generation)
@@ -322,7 +327,7 @@ rate-limited. To sign out, clear the server session and its cookie.
 |-------|------|----------|-------------|
 | `apiKey` | `string` | ✅ | Your Storefront API key (must start with `shopi_pk_`) |
 | `baseUrl` | `string` | ❌ | Override API URL (default: `https://apicall.shopi.lk/v1`) |
-| `timeoutMs` | `number` | ❌ | Request timeout in ms (default: `10000`) |
+| `timeoutMs` | `number` | ❌ | Request timeout in ms (default: `25000`) |
 
 ### Methods
 
@@ -404,7 +409,7 @@ try {
 ## Reliability
 
 - **Automatic retries** — transient `5xx` and `429` responses are retried up to 2 times with exponential backoff (300ms, 600ms). For `429`, the SDK honours the `Retry-After` header.
-- **Request timeouts** — every request is cancelled after 10s by default. Override with `timeoutMs`.
+- **Request timeouts** — every request is cancelled after 25s by default. Override with `timeoutMs`.
 - **Safe JSON parsing** — non-JSON server responses (e.g. HTML gateway errors) throw a typed `ShopiError` instead of a raw `SyntaxError`.
 - **Rate-limit awareness** — inspect `shopi.rateLimit` after any call to monitor your quota.
 

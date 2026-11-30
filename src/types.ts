@@ -5,7 +5,7 @@ export interface ShopiConfig {
   apiKey: string;
   /** Override the API base URL (default: https://apicall.shopi.lk/v1) */
   baseUrl?: string;
-  /** Request timeout in milliseconds (default: 10000) */
+  /** Request timeout in milliseconds (default: 25000) */
   timeoutMs?: number;
 }
 
@@ -345,6 +345,8 @@ export interface CartItem {
 }
 
 export interface CreateOrderParams {
+  /** Reuse the same UUID when retrying one checkout attempt after a timeout. */
+  idempotency_key?: string;
   customer_name: string;
   customer_email: string;
   customer_phone?: string;
